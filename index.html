@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PetAgenda — Agendamento de Petshop</title>
+    <link rel="stylesheet" href="styles/style.css" />
+    <!-- Phosphor Icons CDN -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js" defer></script>
+  </head>
+  <body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon">
+            <i class="ph-fill ph-paw-print"></i>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">PetAgenda</span>
+            <span class="brand-tagline">Gestão de Agendamentos</span>
+          </div>
+        </div>
+        <div class="header-date-wrapper">
+          <i class="ph ph-calendar-blank"></i>
+          <span id="current-date-display">Carregando...</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===== MAIN LAYOUT ===== -->
+    <main class="app-main">
+
+      <!-- ===== SIDEBAR / INFO ===== -->
+      <aside class="app-sidebar">
+        <div class="sidebar-card welcome-card">
+          <h1 class="sidebar-title">Sua agenda <span class="highlight">do dia</span></h1>
+          <p class="sidebar-desc">Visualize e gerencie todos os atendimentos agendados para hoje.</p>
+        </div>
+
+        <div class="sidebar-card stats-card">
+          <h3 class="stats-title">Resumo do dia</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon morning-icon"><i class="ph-fill ph-sun"></i></div>
+              <div class="stat-info">
+                <span class="stat-label">Manhã</span>
+                <span class="stat-count" id="count-manha">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon afternoon-icon"><i class="ph-fill ph-cloud-sun"></i></div>
+              <div class="stat-info">
+                <span class="stat-label">Tarde</span>
+                <span class="stat-count" id="count-tarde">0</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-icon evening-icon"><i class="ph-fill ph-moon"></i></div>
+              <div class="stat-info">
+                <span class="stat-label">Noite</span>
+                <span class="stat-count" id="count-noite">0</span>
+              </div>
+            </div>
+            <div class="stat-item total-item">
+              <div class="stat-icon total-icon"><i class="ph-fill ph-clipboard-text"></i></div>
+              <div class="stat-info">
+                <span class="stat-label">Total</span>
+                <span class="stat-count" id="count-total">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card tip-card">
+          <div class="tip-icon"><i class="ph-fill ph-lightbulb"></i></div>
+          <p class="tip-text">Dica: Os agendamentos são salvos automaticamente no seu navegador.</p>
+        </div>
+      </aside>
+
+      <!-- ===== AGENDA SECTION ===== -->
+      <section class="agenda-section" aria-label="Agenda do dia">
+
+        <!-- Period: Manhã -->
+        <article class="period-block" id="period-manha">
+          <div class="period-header">
+            <div class="period-label morning">
+              <i class="ph-fill ph-sun"></i>
+              <span>Manhã</span>
+            </div>
+            <span class="period-range">09h – 12h</span>
+          </div>
+          <div class="appointments-list" id="list-manha">
+            <!-- Appointments rendered by JS -->
+          </div>
+          <div class="empty-state" id="empty-manha">
+            <i class="ph ph-calendar-x"></i>
+            <p>Nenhum agendamento pela manhã</p>
+          </div>
+        </article>
+
+        <!-- Period: Tarde -->
+        <article class="period-block" id="period-tarde">
+          <div class="period-header">
+            <div class="period-label afternoon">
+              <i class="ph-fill ph-cloud-sun"></i>
+              <span>Tarde</span>
+            </div>
+            <span class="period-range">13h – 18h</span>
+          </div>
+          <div class="appointments-list" id="list-tarde">
+            <!-- Appointments rendered by JS -->
+          </div>
+          <div class="empty-state" id="empty-tarde">
+            <i class="ph ph-calendar-x"></i>
+            <p>Nenhum agendamento à tarde</p>
+          </div>
+        </article>
+
+        <!-- Period: Noite -->
+        <article class="period-block" id="period-noite">
+          <div class="period-header">
+            <div class="period-label evening">
+              <i class="ph-fill ph-moon"></i>
+              <span>Noite</span>
+            </div>
+            <span class="period-range">19h – 21h</span>
+          </div>
+          <div class="appointments-list" id="list-noite">
+            <!-- Appointments rendered by JS -->
+          </div>
+          <div class="empty-state" id="empty-noite">
+            <i class="ph ph-calendar-x"></i>
+            <p>Nenhum agendamento à noite</p>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- ===== FAB BUTTON ===== -->
+    <button class="fab-btn" id="open-modal-btn" aria-label="Novo agendamento">
+      <i class="ph-bold ph-plus"></i>
+      <span>Novo Agendamento</span>
+    </button>
+
+    <!-- ===== MODAL OVERLAY ===== -->
+    <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-container">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <div class="modal-icon">
+              <i class="ph-fill ph-calendar-plus"></i>
+            </div>
+            <div>
+              <h2 class="modal-title" id="modal-title">Agende um atendimento</h2>
+              <p class="modal-subtitle">Preencha os dados abaixo para registrar</p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="close-modal-btn" aria-label="Fechar modal">
+            <i class="ph-bold ph-x"></i>
+          </button>
+        </div>
+
+        <!-- Modal Form -->
+        <form class="modal-form" id="appointment-form" novalidate>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tutor-name">
+                <i class="ph ph-user"></i>
+                Nome do Tutor
+              </label>
+              <input
+                type="text"
+                id="tutor-name"
+                name="tutorName"
+                placeholder="Ex: Ana Paula"
+                maxlength="60"
+                required
+              />
+              <span class="field-error" id="error-tutor-name"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="pet-name">
+                <i class="ph ph-paw-print"></i>
+                Nome do Pet
+              </label>
+              <input
+                type="text"
+                id="pet-name"
+                name="petName"
+                placeholder="Ex: Thor"
+                maxlength="40"
+                required
+              />
+              <span class="field-error" id="error-pet-name"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">
+              <i class="ph ph-phone"></i>
+              Telefone
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              placeholder="(11) 9 0000-0000"
+              maxlength="16"
+              required
+            />
+            <span class="field-error" id="error-phone"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="service">
+              <i class="ph ph-scissors"></i>
+              Descrição do Serviço
+            </label>
+            <input
+              type="text"
+              id="service"
+              name="service"
+              placeholder="Ex: Banho, Tosa, Vacinação..."
+              maxlength="100"
+              required
+            />
+            <span class="field-error" id="error-service"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="appt-date">
+                <i class="ph ph-calendar-blank"></i>
+                Data
+              </label>
+              <input
+                type="date"
+                id="appt-date"
+                name="date"
+                required
+              />
+              <span class="field-error" id="error-date"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="appt-time">
+                <i class="ph ph-clock"></i>
+                Horário
+              </label>
+              <select id="appt-time" name="time" required>
+                <option value="" disabled selected>Selecione o horário</option>
+                <optgroup label="🌅 Manhã (09h–12h)">
+                  <option value="09:00">09:00</option>
+                  <option value="09:30">09:30</option>
+                  <option value="10:00">10:00</option>
+                  <option value="10:30">10:30</option>
+                  <option value="11:00">11:00</option>
+                  <option value="11:30">11:30</option>
+                  <option value="12:00">12:00</option>
+                </optgroup>
+                <optgroup label="☀️ Tarde (13h–18h)">
+                  <option value="13:00">13:00</option>
+                  <option value="13:30">13:30</option>
+                  <option value="14:00">14:00</option>
+                  <option value="14:30">14:30</option>
+                  <option value="15:00">15:00</option>
+                  <option value="15:30">15:30</option>
+                  <option value="16:00">16:00</option>
+                  <option value="16:30">16:30</option>
+                  <option value="17:00">17:00</option>
+                  <option value="17:30">17:30</option>
+                  <option value="18:00">18:00</option>
+                </optgroup>
+                <optgroup label="🌙 Noite (19h–21h)">
+                  <option value="19:00">19:00</option>
+                  <option value="19:30">19:30</option>
+                  <option value="20:00">20:00</option>
+                  <option value="20:30">20:30</option>
+                  <option value="21:00">21:00</option>
+                </optgroup>
+              </select>
+              <span class="field-error" id="error-time"></span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancel-btn">
+              <i class="ph ph-x-circle"></i>
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="ph-bold ph-check-circle"></i>
+              Agendar
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== DELETE CONFIRM TOAST ===== -->
+    <div class="toast" id="success-toast">
+      <i class="ph-fill ph-check-circle"></i>
+      <span id="toast-message">Agendamento realizado com sucesso!</span>
+    </div>
+
+    <script src="JS/script.js"></script>
+  </body>
+</html>
